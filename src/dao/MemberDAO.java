@@ -42,6 +42,10 @@ public class MemberDAO {
         em.getTransaction().begin();
         Member member = em.find(Member.class, id);
         if (member != null) {
+            for (Gym g : member.getGyms()) {
+                g.getMembers().remove(member);
+            }
+            member.getGyms().clear();
             em.remove(member);
         }
         em.getTransaction().commit();
@@ -70,6 +74,7 @@ public class MemberDAO {
 
         if (gym != null && member != null) {
             gym.getMembers().remove(member);
+            member.getGyms().remove(gym);
         }
         em.getTransaction().commit();
         em.close();

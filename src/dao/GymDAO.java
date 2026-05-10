@@ -45,6 +45,10 @@ public class GymDAO {
         em.getTransaction().begin();
         Gym gym = em.find(Gym.class, id);
         if (gym != null) {
+            for (Member m : gym.getMembers()) {
+                m.getGyms().remove(gym);
+            }
+            gym.getMembers().clear();
             em.remove(gym);
         }
         em.getTransaction().commit();

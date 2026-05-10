@@ -13,7 +13,7 @@ public class Gym {
     private String name;
     private String city;
     private double monthlyFee;
-    @ManyToMany
+    @ManyToMany(mappedBy = "gyms")
     private List<Member> members = new ArrayList<>();
 
 
