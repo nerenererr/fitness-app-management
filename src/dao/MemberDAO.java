@@ -2,8 +2,11 @@ package dao;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.TypedQuery;
 import models.Gym;
 import models.Member;
+
+import java.util.List;
 
 public class MemberDAO {
     private EntityManagerFactory emf;
@@ -58,7 +61,51 @@ public class MemberDAO {
         em.close();
     }
 
+    public void removeMemberFromGym(int gymId, int memberId) {
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
 
+        Gym gym = em.find(Gym.class, gymId);
+        Member member = em.find(Member.class, memberId);
+
+        if (gym != null && member != null) {
+            gym.getMembers().remove(member);
+        }
+        em.getTransaction().commit();
+        em.close();
+    }
+
+    public List<Gym> getGymsByMemberId(int memberId) {
+        EntityManager em = emf.createEntityManager();
+
+        TypedQuery<Gym> query = em.createQuery("SELECT g FROM Gym g JOIN g.members m WHERE m.id = :memberId", Gym.class);
+        query.setParameter("memberId", memberId);
+
+        List<Gym> results = query.getResultList();
+        em.close();
+        return results;
+    }
+
+    public Double getAverageMemberAge() {
+        EntityManager em = emf.createEntityManager();
+
+        TypedQuery<Double> query = em.createQuery("SELECT AVG(m.age) FROM Member m", Double.class);
+
+        Double average = query.getSingleResult();
+        em.close();
+        return average != null ? average : 0.0;
+    }
+
+    public List<Member> getMembersWithoutGym() {
+        EntityManager em = emf.createEntityManager();
+
+        String jpql = "SELECT m FROM Member m WHERE m.gyms IS EMPTY";
+        TypedQuery<Member> query = em.createQuery(jpql, Member.class);
+
+        List<Member> results = query.getResultList();
+        em.close();
+        return results;
+    }
 
 
 
